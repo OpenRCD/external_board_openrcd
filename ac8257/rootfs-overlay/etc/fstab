@@ -1,0 +1,15 @@
+# OpenRCD AC8257 /etc/fstab
+# Root (/) is mounted from PARTNAME=system (either via kernel inbuilt bootmenu or direct system-as-root)
+/dev/root       /               ext4    rw,noatime                      0 1
+proc            /proc           proc    defaults                        0 0
+devtmpfs        /dev            devtmpfs defaults                       0 0
+devpts          /dev/pts        devpts  defaults,gid=5,mode=620,ptmxmode=0666 0 0
+tmpfs           /dev/shm        tmpfs   mode=0777                       0 0
+tmpfs           /tmp            tmpfs   mode=1777                       0 0
+tmpfs           /run            tmpfs   mode=0755,nosuid,nodev          0 0
+sysfs           /sys            sysfs   defaults                        0 0
+
+# Factory / persistent AC8257 partitions (nofail so boot never stalls if absent)
+/dev/block/platform/bootdevice/by-name/jancar   /mnt/jancar   ext4 ro,noatime,nofail 0 0
+/dev/block/platform/bootdevice/by-name/persist  /mnt/persist  ext4 ro,noatime,nofail 0 0
+/dev/block/platform/bootdevice/by-name/userdata /mnt/userdata ext4 rw,noatime,nofail 0 2

@@ -1,0 +1,2 @@
+SUBSYSTEM=="block", KERNEL=="sd[a-z][0-9]*|sd[a-z]", ACTION=="add", RUN+="/usr/libexec/openrcd-usb-mount.sh add %k"
+SUBSYSTEM=="block", KERNEL=="sd[a-z][0-9]*|sd[a-z]", ACTION=="remove", RUN+="/usr/libexec/openrcd-usb-mount.sh remove %k"

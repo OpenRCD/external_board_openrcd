@@ -1,0 +1,23 @@
+#!/bin/sh
+# OpenRCD AC8257 PowerVR GE8300 GPU initialization helper
+
+case "$1" in
+    start)
+        mkdir -p /dev/graphics
+        if [ -e /dev/fb0 ] && [ ! -e /dev/graphics/fb0 ]; then
+            ln -sf /dev/fb0 /dev/graphics/fb0
+        fi
+        for dev in /dev/fb0 /dev/ion /dev/pvr_sync /dev/sw_sync /dev/mtk_disp_mgr /dev/mtkfb_vsync /dev/ged /dev/dri/renderD* /dev/dri/card*; do
+            [ -e "$dev" ] && chmod 0666 "$dev" 2>/dev/null || true
+        done
+        ;;
+    stop)
+        ;;
+    restart|reload)
+        "$0" start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac

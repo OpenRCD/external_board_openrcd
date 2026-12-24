@@ -1,0 +1,2 @@
+# Allow blank-password SSH login for root (development / headunit bring-up)
+DROPBEAR_ARGS="-B"

@@ -1,0 +1,51 @@
+# Reproducible Ubuntu 22.04 container matching LibreHU CI for building
+# AutoChips AC8257 Linux 4.9.337 kernel (Python 2 DrvGen.py + AOSP Clang 6.0.2 + GCC 4.9)
+FROM docker.io/library/ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        bc \
+        bison \
+        ca-certificates \
+        cpio \
+        curl \
+        flex \
+        g++ \
+        gcc \
+        git \
+        kmod \
+        libelf-dev \
+        libssl-dev \
+        libtinfo5 \
+        make \
+        python2 \
+        python3 \
+        xz-utils \
+    && ln -sf /usr/bin/python2 /usr/bin/python \
+    && rm -rf /var/lib/apt/lists/*
+
+# AOSP GCC 4.9 aarch64 binutils/toolchain (LineageOS mirror, exact LibreHU CI commit)
+RUN mkdir -p /opt/toolchains/gcc49 && cd /opt/toolchains/gcc49 \
+    && git init -q \
+    && git remote add origin https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9 \
+    && git fetch -q --depth 1 origin a61b4b9ea2a5098dbf113999526978aec683753b \
+    && git checkout -q FETCH_HEAD \
+    && rm -rf .git
+
+# AOSP Clang 6.0.2 (r316199 / clang-4691093, matches stock UJC201 kernel compiler)
+RUN mkdir -p /opt/toolchains/clang && cd /opt/toolchains/clang \
+    && ( \
+        for ref in refs/tags/android-9.0.0_r61 refs/tags/android-9.0.0_r1 refs/heads/pie-release; do \
+            url="https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/${ref}/clang-4691093.tar.gz"; \
+            if curl -fsSL --retry 3 "${url}" -o clang.tar.gz && tar xzf clang.tar.gz; then \
+                rm -f clang.tar.gz; \
+                exit 0; \
+            fi; \
+        done; \
+        exit 1 \
+    ) \
+    && /opt/toolchains/clang/bin/clang --version | grep -q 4691093
+
+ENV PATH="/opt/toolchains/clang/bin:/opt/toolchains/gcc49/bin:${PATH}"
+WORKDIR /work

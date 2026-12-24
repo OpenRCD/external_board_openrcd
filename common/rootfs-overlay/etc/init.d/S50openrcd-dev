@@ -1,0 +1,31 @@
+#!/bin/sh
+# OpenRCD QEMU development helper init script:
+# - Brings up virtual SocketCAN interface (vcan0) for car bus prototyping
+# - Auto-mounts QEMU virtio-9p hostshare on /mnt/shared when attached
+
+case "$1" in
+    start)
+        if command -v ip >/dev/null 2>&1; then
+            if ! ip link show vcan0 >/dev/null 2>&1; then
+                ip link add dev vcan0 type vcan 2>/dev/null || true
+            fi
+            ip link set up vcan0 2>/dev/null || true
+        fi
+
+        if [ -d /mnt/shared ]; then
+            mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt/shared 2>/dev/null || true
+        fi
+        ;;
+    stop)
+        umount /mnt/shared 2>/dev/null || true
+        ip link set down vcan0 2>/dev/null || true
+        ;;
+    restart|reload)
+        "$0" stop
+        "$0" start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac

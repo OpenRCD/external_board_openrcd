@@ -1,0 +1,43 @@
+#!/bin/sh
+# OpenRCD Bluetooth A2DP Sink + AVRCP + pairing agent service
+
+BLUEALSA_PID="/var/run/bluealsa.pid"
+APLAY_PID="/var/run/bluealsa-aplay.pid"
+AGENT_PID="/var/run/bt-agent.pid"
+
+case "$1" in
+    start)
+        if command -v bluealsa >/dev/null 2>&1; then
+            printf "Starting bluealsa: "
+            start-stop-daemon -S -b -m -p "${BLUEALSA_PID}" -x /usr/bin/bluealsa -- -S -p a2dp-sink -p a2dp-source && echo "OK" || echo "FAIL"
+        fi
+        if command -v bluealsa-aplay >/dev/null 2>&1; then
+            printf "Starting bluealsa-aplay: "
+            start-stop-daemon -S -b -m -p "${APLAY_PID}" -x /usr/bin/bluealsa-aplay -- --pcm-buffer-time=250000 00:00:00:00:00:00 && echo "OK" || echo "FAIL"
+        fi
+        if command -v bt-agent >/dev/null 2>&1; then
+            printf "Starting bt-agent: "
+            start-stop-daemon -S -b -m -p "${AGENT_PID}" -x /usr/bin/bt-agent -- -c NoInputNoOutput && echo "OK" || echo "FAIL"
+        fi
+        if [ -d /sys/class/bluetooth/hci0 ] && command -v bluetoothctl >/dev/null 2>&1; then
+            (sleep 1; bluetoothctl power on; bluetoothctl discoverable on; bluetoothctl pairable on) >/dev/null 2>&1 &
+        fi
+        ;;
+    stop)
+        for p in "${AGENT_PID}" "${APLAY_PID}" "${BLUEALSA_PID}"; do
+            if [ -f "${p}" ]; then
+                start-stop-daemon -K -p "${p}" >/dev/null 2>&1 || true
+                rm -f "${p}"
+            fi
+        done
+        ;;
+    restart|reload)
+        "$0" stop
+        sleep 1
+        "$0" start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac

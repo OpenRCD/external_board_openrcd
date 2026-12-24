@@ -1,0 +1,54 @@
+#!/bin/sh
+# OpenRCD Wi-Fi manager (wpa_supplicant + udhcpc on first wireless interface)
+
+CONF="/etc/wpa_supplicant.conf"
+
+find_wlan() {
+    for d in /sys/class/net/*/wireless; do
+        if [ -d "$d" ]; then
+            basename "$(dirname "$d")"
+            return 0
+        fi
+    done
+    return 1
+}
+
+case "$1" in
+    start)
+        IFACE="$(find_wlan || true)"
+        if [ -z "${IFACE}" ]; then
+            echo "openrcd-wifi: no wireless interface detected"
+            exit 0
+        fi
+        mkdir -p /var/run/wpa_supplicant
+        if [ ! -f "${CONF}" ]; then
+            cat > "${CONF}" <<EOF
+ctrl_interface=/var/run/wpa_supplicant
+update_config=1
+EOF
+        fi
+        ip link set "${IFACE}" up 2>/dev/null || true
+        if command -v wpa_supplicant >/dev/null 2>&1; then
+            printf "Starting wpa_supplicant (%s): " "${IFACE}"
+            wpa_supplicant -B -i "${IFACE}" -c "${CONF}" -P "/var/run/wpa_supplicant.${IFACE}.pid" && echo "OK" || echo "FAIL"
+            udhcpc -b -S -R -i "${IFACE}" -p "/var/run/udhcpc.${IFACE}.pid" >/dev/null 2>&1 &
+        fi
+        ;;
+    stop)
+        for pidf in /var/run/wpa_supplicant.*.pid /var/run/udhcpc.*.pid; do
+            if [ -f "${pidf}" ]; then
+                kill "$(cat "${pidf}")" 2>/dev/null || true
+                rm -f "${pidf}"
+            fi
+        done
+        ;;
+    restart|reload)
+        "$0" stop
+        sleep 1
+        "$0" start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac

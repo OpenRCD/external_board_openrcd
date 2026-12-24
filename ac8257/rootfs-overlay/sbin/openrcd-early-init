@@ -1,0 +1,28 @@
+#!/bin/sh
+# Early sysinit preparation for AC8257 system-as-root & LibreHU kernel inbuilt bootmenu handoff.
+#
+# When booting through the kernel inbuilt bootmenu (initramfs /init = bootmenu):
+#   1. bootmenu sets BLKROSET=1 on the 'system' block device before mounting it read-only;
+#   2. bootmenu detaches /dev, /sys, and /proc before MS_MOVE + chroot + execve("/init").
+#
+# This helper mounts /proc, /sys, and devtmpfs on /dev, clears BLKROSET on the system
+# block device so Linux 4.9 allows remounting / read-write, and remounts / rw.
+
+mountpoint -q /proc 2>/dev/null || /bin/mount -t proc proc /proc 2>/dev/null || true
+mountpoint -q /sys  2>/dev/null || /bin/mount -t sysfs sysfs /sys 2>/dev/null || true
+mountpoint -q /dev  2>/dev/null || /bin/mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+
+# Clear block-level read-only flag (BLKROSET) set by bootmenu on PARTNAME=system
+for uev in /sys/class/block/mmcblk0p*/uevent /sys/class/block/*/uevent; do
+    [ -r "$uev" ] || continue
+    if grep -qx 'PARTNAME=system' "$uev" 2>/dev/null; then
+        devname="$(sed -n 's/^DEVNAME=//p' "$uev" | head -n 1)"
+        if [ -n "$devname" ] && [ -b "/dev/$devname" ]; then
+            /sbin/blockdev --setrw "/dev/$devname" 2>/dev/null || true
+        fi
+    fi
+done
+
+[ -b /dev/root ] && /sbin/blockdev --setrw /dev/root 2>/dev/null || true
+/bin/mount -o remount,rw / 2>/dev/null || true
+exit 0

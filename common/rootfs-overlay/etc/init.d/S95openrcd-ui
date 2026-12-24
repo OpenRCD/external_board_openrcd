@@ -1,0 +1,30 @@
+#!/bin/sh
+# OpenRCD touchscreen application suite (Home / Radio / Media / Settings)
+
+DAEMON="/usr/bin/openrcd-shell"
+PIDFILE="/var/run/openrcd-shell.pid"
+
+case "$1" in
+    start)
+        if [ ! -x "${DAEMON}" ]; then
+            exit 0
+        fi
+        mkdir -p /run/openrcd /var/lib/openrcd /media/usb
+        printf "Starting openrcd-shell: "
+        start-stop-daemon -S -b -m -p "${PIDFILE}" -x "${DAEMON}" && echo "OK" || echo "FAIL"
+        ;;
+    stop)
+        printf "Stopping openrcd-shell: "
+        start-stop-daemon -K -p "${PIDFILE}" && echo "OK" || echo "FAIL"
+        rm -f "${PIDFILE}" /run/openrcd/ui.sock
+        ;;
+    restart|reload)
+        "$0" stop
+        sleep 1
+        "$0" start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac

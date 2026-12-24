@@ -1,0 +1,27 @@
+#!/bin/sh
+# OpenRCD AC8257 MCU UART daemon (/dev/ttyS1, 115200 8N1)
+# Sends PC_READY (EE FA 02 1F 01 0A) on boot to disarm MCU boot timeout,
+# unmute amp, enable backlight, and monitor ACC/handbrake/lights.
+
+DAEMON="/usr/sbin/openrcd-mcud"
+PIDFILE="/var/run/openrcd-mcud.pid"
+
+case "$1" in
+    start)
+        printf "Starting openrcd-mcud: "
+        start-stop-daemon -S -b -m -p "${PIDFILE}" -x "${DAEMON}" && echo "OK" || echo "FAIL"
+        ;;
+    stop)
+        printf "Stopping openrcd-mcud: "
+        start-stop-daemon -K -p "${PIDFILE}" && echo "OK" || echo "FAIL"
+        rm -f "${PIDFILE}"
+        ;;
+    restart|reload)
+        "$0" stop
+        "$0" start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac

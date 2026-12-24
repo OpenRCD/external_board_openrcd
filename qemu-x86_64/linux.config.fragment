@@ -1,0 +1,53 @@
+# OpenRCD Headunit OS kernel fragment for QEMU x86_64 prototyping
+
+# Display / Framebuffer console on top of DRM (VirtIO-GPU / QXL / Bochs)
+CONFIG_FB=y
+CONFIG_DRM_FBDEV_EMULATION=y
+CONFIG_FRAMEBUFFER_CONSOLE=y
+
+# Input / Touchscreen / USB HID
+CONFIG_HID=y
+CONFIG_USB_HID=y
+CONFIG_HID_MULTITOUCH=y
+CONFIG_INPUT_MOUSEDEV=y
+CONFIG_INPUT_TOUCHSCREEN=y
+CONFIG_INPUT_UINPUT=y
+
+# Audio (USB DACs / CarPlay & Android Auto audio bridges alongside HDA)
+CONFIG_SND_USB_AUDIO=y
+
+# Automotive CAN bus (SocketCAN + virtual CAN vcan0 for QEMU prototyping)
+CONFIG_CAN=y
+CONFIG_CAN_RAW=y
+CONFIG_CAN_BCM=y
+CONFIG_CAN_VCAN=y
+CONFIG_CAN_SLCAN=y
+
+# Bluetooth stack readiness (USB BT dongles via QEMU USB passthrough)
+CONFIG_BT=y
+CONFIG_BT_RFCOMM=y
+CONFIG_BT_RFCOMM_TTY=y
+CONFIG_BT_BNEP=y
+CONFIG_BT_HIDP=y
+CONFIG_BT_HCIBTUSB=y
+
+# USB Gadget / FunctionFS readiness (for Android headunit USB device / ADB modes)
+CONFIG_USB_GADGET=y
+CONFIG_USB_CONFIGFS=y
+CONFIG_USB_CONFIGFS_F_FS=y
+
+# Filesystems (A/B + squashfs/overlayfs headunit layouts & FAT32/FUSE USB media)
+CONFIG_OVERLAY_FS=y
+CONFIG_SQUASHFS=y
+CONFIG_VFAT_FS=y
+CONFIG_FUSE_FS=y
+CONFIG_USB_STORAGE=y
+CONFIG_USB_UAS=y
+CONFIG_NLS_CODEPAGE_437=y
+CONFIG_NLS_ISO8859_1=y
+
+# QEMU VirtIO 9p shared host folder for fast development iteration
+CONFIG_NET_9P=y
+CONFIG_NET_9P_VIRTIO=y
+CONFIG_9P_FS=y
+CONFIG_9P_FS_POSIX_ACL=y
