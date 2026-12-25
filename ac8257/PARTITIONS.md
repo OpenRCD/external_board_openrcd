@@ -47,7 +47,7 @@ Block device base path in TWRP and Android/Linux:
 
 ## 4. Recommended Testing & Flashing Workflow
 
-1. **Back up** full eMMC with SP Flash Tool, and back up `boot` + `system` + `vbmeta` + `metazone` + `jancar` in TWRP (keep TWRP permanently installed in `recovery`).
+1. **Back up** full eMMC with SP Flash Tool, and back up `boot` + `system` + `vendor` + `vbmeta` + `metazone` + `jancar` in TWRP (keep TWRP permanently installed in `recovery`). Pass that TWRP backup directory (or a `.zip` archive of it) to `./scripts/extract-ac8257-gpu-blobs.sh /path/to/ac8257-twrp-backup-or-zip` (or via `OPENRCD_AC8257_FW_SOURCE`) before/during the rootfs build so the PowerVR GE8300 firmware and Bionic GPU libraries are bundled.
 2. **Flash OpenRCD via TWRP** using the zips generated in `dist/ac8257/` by `./scripts/pack-twrp-zip.sh`:
    - `openrcd-ac8257-full-*.zip` — flashes `boot` (with inbuilt boot menu enabled) and `system` (with automatic `boot` backup + SHA-256 verification + `resize2fs`)
    - `openrcd-ac8257-kernel-*.zip` — updates `boot` only (inbuilt boot menu enabled)
